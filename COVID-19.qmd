@@ -1,0 +1,115 @@
+---
+title: "COVID-19"
+format: 
+  html:
+    toc: true 
+editor: visual
+---
+
+```{r}
+#| include: FALSE
+
+source(here::here("scripts", "01_setup.R"))
+source(here::here("scripts", "02_clean_data.R"))
+source(here::here("scripts", "03_eda.R"))
+source(here::here("scripts", "04_linear_regression_model.R"))
+source(here::here("scripts", "05_lasso_regression_model.R"))
+
+```
+
+```{r}
+#| echo: FALSE
+
+library(dplyr)
+library(skimr)
+library(tidyverse)
+library(skimr)
+library(corrplot)
+library(ggplot2)
+```
+
+## Analysis
+
+The purpose of this project is to understand the relationship of different variables in determining COVID-19 deaths and how closely models fit the data.
+
+## Data Source
+
+This is a dataset of COVID-19 daily records in the USA from the COVID Tracking Project. The data collected was gathered from over 100 state pages, dashboards and social accounts. Data was entered into a Google sheet that was made into a dataset that was published daily.
+
+## Dataset
+
+The dataset being used has 14,303 observations and 48 variables including positive, negative and probable cases, deaths hospitalizations, dates, states, patients on ventilators and in the ICU, antibody and antigen tests, patients recovered and increases in cases. The dates data was collected for range from 1/22/2020 to 12/06/2020. Included are all 50 states and Washington, DC.
+
+## Data Cleaning
+
+To make sure the data was prepped for modeling:
+
+- changed date format
+- cleaned variable names
+- removed irrelevant variables
+- replaced "NA" values with 0
+
+## EDA Summaries
+
+```{r}
+eda_overview(covid_cleaned)
+```
+
+## Visualizations
+
+Looking at the plots, there are a lot of outliers. These outliers are values for that variable that are higher than the majority. The data points are recorded COVID data for multiple states and different dates.
+
+Majority of the data is right-skewed.
+
+```{r}
+histogram(covid_cleaned)
+```
+
+```{r}
+linechart(covid_cleaned)
+```
+
+```{r}
+barchart(covid_cleaned)
+```
+
+```{r}
+scatter(covid_cleaned)
+```
+
+```{r}
+correlation_plot(covid_cleaned)
+```
+
+## Linear Regression Model
+
+```{r}
+summary(linear_model)
+```
+
+```{r}
+print(linear_rmse)
+```
+
+## Lasso Regression Model 
+
+```{r}
+print(cv_model)
+```
+
+```{r}
+options(scipen = 999)
+coef(cv_model, s="lambda.1se")
+```
+
+```{r}
+lasso_rmse
+```
+
+## Conclusion
+
+I used linear regression to examine how much selected predictors related to COVID-19 deaths. There were 8 predictors used, which explained about 57% variation in deaths. Seven of those predictors were significant. The RMSE of 2,976 deaths shows a large prediction error.
+
+After linear regression I used lasso regression with a lot more predictors for variable selection and I used cross validation to choose lambda . With the RMSE of 1,334 deaths, it fit the data more better, likely because of the additional variables that were absent in the linear regression model.
+
+Evaluating the lasso model, **positive cases**, **hospitalized_currently**, **hospitalized_cumulative** and **on_ventilator_currently** are all positively associated with death, while total_test_encounters_viral, positive_tests_people_antigen and total_test_results_increase were dropped.

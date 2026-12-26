@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>COVID-19</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="COVID-19_files/libs/clipboard/clipboard.min.js"></script>
+<script src="COVID-19_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="COVID-19_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="COVID-19_files/libs/quarto-html/popper.min.js"></script>
+<script src="COVID-19_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="COVID-19_files/libs/quarto-html/anchor.min.js"></script>
+<link href="COVID-19_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="COVID-19_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="COVID-19_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="COVID-19_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="COVID-19_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#analysis" id="toc-analysis" class="nav-link active" data-scroll-target="#analysis">Analysis</a></li>
+  <li><a href="#data-source" id="toc-data-source" class="nav-link" data-scroll-target="#data-source">Data Source</a></li>
+  <li><a href="#dataset" id="toc-dataset" class="nav-link" data-scroll-target="#dataset">Dataset</a></li>
+  <li><a href="#data-cleaning" id="toc-data-cleaning" class="nav-link" data-scroll-target="#data-cleaning">Data Cleaning</a></li>
+  <li><a href="#eda-summaries" id="toc-eda-summaries" class="nav-link" data-scroll-target="#eda-summaries">EDA Summaries</a></li>
+  <li><a href="#visualizations" id="toc-visualizations" class="nav-link" data-scroll-target="#visualizations">Visualizations</a></li>
+  <li><a href="#linear-regression-model" id="toc-linear-regression-model" class="nav-link" data-scroll-target="#linear-regression-model">Linear Regression Model</a></li>
+  <li><a href="#lasso-regression" id="toc-lasso-regression" class="nav-link" data-scroll-target="#lasso-regression">Lasso Regression</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">COVID-19</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="analysis" class="level2">
+<h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
+<p>The purpose of this project is to understand the relationship of different variables in determining COVID-19 deaths and how closely models fit the data.</p>
+</section>
+<section id="data-source" class="level2">
+<h2 class="anchored" data-anchor-id="data-source">Data Source</h2>
+<p>This is a dataset of COVID-19 daily records in the USA from the COVID Tracking Project. The data collected was gathered from over 100 state pages, dashboards and social accounts. Data was entered into a Google sheet that was made into a dataset that was published daily.</p>
+</section>
+<section id="dataset" class="level2">
+<h2 class="anchored" data-anchor-id="dataset">Dataset</h2>
+<p>The dataset being used has 14,303 observations and 48 variables including positive, negative and probable cases, deaths hospitalizations, dates, states, patients on ventilators and in the ICU, antibody and antigen tests, patients recovered and increases in cases. The dates data was collected for range from 1/22/2020 to 12/06/2020. Included are all 50 states and Washington, DC.</p>
+</section>
+<section id="data-cleaning" class="level2">
+<h2 class="anchored" data-anchor-id="data-cleaning">Data Cleaning</h2>
+<p>To make sure the data was prepped for modeling:</p>
+<ul>
+<li>changed date format</li>
+<li>cleaned variable names</li>
+<li>removed irrelevant variables</li>
+<li>replaced “NA” values with 0</li>
+</ul>
+</section>
+<section id="eda-summaries" class="level2">
+<h2 class="anchored" data-anchor-id="eda-summaries">EDA Summaries</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">eda_overview</span>(covid_cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 14,303
+Columns: 42
+$ date                           &lt;date&gt; 2020-12-06, 2020-12-06, 2020-12-06, 20…
+$ state                          &lt;chr&gt; "AK", "AL", "AR", "AZ", "CA", "CO", "CT…
+$ positive                       &lt;dbl&gt; 35720, 269877, 170924, 364276, 1341700,…
+$ probable_cases                 &lt;dbl&gt; 0, 45962, 22753, 12590, 0, 11069, 8131,…
+$ negative                       &lt;dbl&gt; 1042056, 1421126, 1614979, 2018813, 238…
+$ pending                        &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 5892, 0, 0, …
+$ total_test_results_source      &lt;chr&gt; "totalTestsViral", "totalTestsPeopleVir…
+$ total_test_results             &lt;dbl&gt; 1077776, 1645041, 1763150, 2370499, 251…
+$ hospitalized_currently         &lt;dbl&gt; 164, 1927, 1076, 2977, 10624, 1750, 115…
+$ hospitalized_cumulative        &lt;dbl&gt; 799, 26331, 9401, 28248, 0, 14868, 1225…
+$ in_icu_currently               &lt;dbl&gt; 0, 0, 374, 714, 2393, 0, 0, 50, 39, 0, …
+$ in_icu_cumulative              &lt;dbl&gt; 0, 2290, 0, 0, 0, 0, 0, 0, 0, 0, 6676, …
+$ on_ventilator_currently        &lt;dbl&gt; 21, 0, 179, 462, 0, 0, 0, 23, 0, 0, 0, …
+$ on_ventilator_cumulative       &lt;dbl&gt; 0, 1317, 1038, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ recovered                      &lt;dbl&gt; 7165, 168387, 149490, 56382, 0, 13941, …
+$ death                          &lt;dbl&gt; 143, 3889, 2660, 6950, 19876, 2724, 514…
+$ hospitalized                   &lt;dbl&gt; 799, 26331, 9401, 28248, 0, 14868, 1225…
+$ total_tests_viral              &lt;dbl&gt; 1077776, 0, 1763150, 0, 25195046, 0, 34…
+$ positive_tests_viral           &lt;dbl&gt; 43746, 0, 0, 0, 0, 0, 0, 0, 40267, 1350…
+$ negative_tests_viral           &lt;dbl&gt; 1032815, 0, 1614979, 0, 0, 0, 0, 0, 0, …
+$ positive_cases_viral           &lt;dbl&gt; 0, 223915, 148171, 351686, 1341700, 249…
+$ death_confirmed                &lt;dbl&gt; 143, 3462, 2437, 6431, 0, 0, 4143, 0, 6…
+$ death_probable                 &lt;dbl&gt; 0, 427, 223, 519, 0, 0, 1003, 0, 95, 0,…
+$ total_test_encounters_viral    &lt;dbl&gt; 0, 0, 0, 0, 0, 3478160, 0, 734633, 7782…
+$ total_tests_people_viral       &lt;dbl&gt; 0, 1645041, 0, 2370499, 0, 1858341, 0, …
+$ total_tests_antibody           &lt;dbl&gt; 0, 0, 0, 370928, 0, 214953, 0, 0, 0, 65…
+$ positive_tests_antibody        &lt;dbl&gt; 0, 0, 0, 0, 0, 18864, 0, 0, 0, 71851, 3…
+$ negative_tests_antibody        &lt;dbl&gt; 0, 0, 0, 0, 0, 196089, 0, 0, 0, 578113,…
+$ total_tests_people_antibody    &lt;dbl&gt; 0, 74784, 0, 0, 0, 0, 0, 0, 0, 630838, …
+$ positive_tests_people_antibody &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 69600, 0, 0,…
+$ negative_tests_people_antibody &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 560932, 0, 0…
+$ total_tests_people_antigen     &lt;dbl&gt; 0, 0, 155934, 0, 0, 0, 0, 0, 0, 0, 0, 0…
+$ positive_tests_people_antigen  &lt;dbl&gt; 0, 0, 27710, 0, 0, 0, 0, 0, 0, 0, 57583…
+$ total_tests_antigen            &lt;dbl&gt; 0, 0, 21856, 0, 0, 0, 49816, 0, 0, 0, 0…
+$ positive_tests_antigen         &lt;dbl&gt; 0, 0, 3300, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ positive_increase              &lt;dbl&gt; 757, 2288, 1542, 5376, 30075, 3234, 0, …
+$ negative_increase              &lt;dbl&gt; 9788, 5769, 13244, 15661, 262996, 34610…
+$ total                          &lt;dbl&gt; 1077776, 1691003, 1785903, 2383089, 251…
+$ total_test_results_increase    &lt;dbl&gt; 10545, 7880, 14704, 20586, 293071, 3604…
+$ pos_neg                        &lt;dbl&gt; 1077776, 1691003, 1785903, 2383089, 251…
+$ death_increase                 &lt;dbl&gt; 0, 12, 40, 25, 85, 0, 0, 2, 11, 96, 13,…
+$ hospitalized_increase          &lt;dbl&gt; 0, 0, 21, 242, 0, 24, 0, 0, 0, 145, 38,…
+      date               state              positive       probable_cases  
+ Min.   :2020-01-22   Length:14303       Min.   :      0   Min.   :     0  
+ 1st Qu.:2020-05-10   Class :character   1st Qu.:   4838   1st Qu.:     0  
+ Median :2020-07-19   Mode  :character   Median :  28692   Median :     0  
+ Mean   :2020-07-19                      Mean   :  88375   Mean   :  1953  
+ 3rd Qu.:2020-09-27                      3rd Qu.: 107296   3rd Qu.:   990  
+ Max.   :2020-12-06                      Max.   :1341700   Max.   :100964  
+    negative           pending        total_test_results_source
+ Min.   :       0   Min.   :    0.0   Length:14303             
+ 1st Qu.:   71941   1st Qu.:    0.0   Class :character         
+ Median :  333714   Median :    0.0   Mode  :character         
+ Mean   : 1048657   Mean   :  171.7                            
+ 3rd Qu.: 1083643   3rd Qu.:    0.0                            
+ Max.   :23853346   Max.   :64400.0                            
+ total_test_results hospitalized_currently hospitalized_cumulative
+ Min.   :       0   Min.   :    0.0        Min.   :    0          
+ 1st Qu.:   86886   1st Qu.:   46.0        1st Qu.:    0          
+ Median :  436498   Median :  345.0        Median :  635          
+ Mean   : 1259604   Mean   :  819.3        Mean   : 5380          
+ 3rd Qu.: 1342243   3rd Qu.:  906.0        3rd Qu.: 5354          
+ Max.   :25195046   Max.   :18825.0        Max.   :89995          
+ in_icu_currently in_icu_cumulative on_ventilator_currently
+ Min.   :   0.0   Min.   :   0.0    Min.   :   0.00        
+ 1st Qu.:   0.0   1st Qu.:   0.0    1st Qu.:   0.00        
+ Median :   7.0   Median :   0.0    Median :   0.00        
+ Mean   : 163.8   Mean   : 258.3    Mean   :  55.97        
+ 3rd Qu.: 166.0   3rd Qu.:   0.0    3rd Qu.:  59.00        
+ Max.   :5225.0   Max.   :6676.0    Max.   :2425.00        
+ on_ventilator_cumulative   recovered           death        hospitalized  
+ Min.   :   0.00          Min.   :      0   Min.   :    0   Min.   :    0  
+ 1st Qu.:   0.00          1st Qu.:      0   1st Qu.:  104   1st Qu.:    0  
+ Median :   0.00          Median :   4749   Median :  688   Median :  635  
+ Mean   :  27.16          Mean   :  31848   Mean   : 2575   Mean   : 5380  
+ 3rd Qu.:   0.00          3rd Qu.:  30392   3rd Qu.: 2903   3rd Qu.: 5354  
+ Max.   :1317.00          Max.   :1030716   Max.   :27149   Max.   :89995  
+ total_tests_viral  positive_tests_viral negative_tests_viral
+ Min.   :       0   Min.   :      0      Min.   :       0    
+ 1st Qu.:       0   1st Qu.:      0      1st Qu.:       0    
+ Median :   94160   Median :      0      Median :       0    
+ Mean   :  937919   Mean   :  33711      Mean   :  238635    
+ 3rd Qu.:  863512   3rd Qu.:   7917      3rd Qu.:       0    
+ Max.   :25195046   Max.   :1350646      Max.   :10238741    
+ positive_cases_viral death_confirmed death_probable   
+ Min.   :      0      Min.   :    0   Min.   :   0.00  
+ 1st Qu.:    236      1st Qu.:    0   1st Qu.:   0.00  
+ Median :  21197      Median :    0   Median :   0.00  
+ Mean   :  80969      Mean   : 1373   Mean   :  82.09  
+ 3rd Qu.:  98201      3rd Qu.: 1544   3rd Qu.:  34.00  
+ Max.   :1341700      Max.   :19423   Max.   :1836.00  
+ total_test_encounters_viral total_tests_people_viral total_tests_antibody
+ Min.   :       0            Min.   :      0          Min.   :     0      
+ 1st Qu.:       0            1st Qu.:      0          1st Qu.:     0      
+ Median :       0            Median :      0          Median :     0      
+ Mean   :  370274            Mean   : 305579          Mean   : 25742      
+ 3rd Qu.:      19            3rd Qu.: 277754          3rd Qu.:     0      
+ Max.   :20594694            Max.   :7545964          Max.   :650372      
+ positive_tests_antibody negative_tests_antibody total_tests_people_antibody
+ Min.   :    0           Min.   :     0          Min.   :     0             
+ 1st Qu.:    0           1st Qu.:     0          1st Qu.:     0             
+ Median :    0           Median :     0          Median :     0             
+ Mean   : 1383           Mean   :  7472          Mean   : 10445             
+ 3rd Qu.:    0           3rd Qu.:     0          3rd Qu.:     0             
+ Max.   :71851           Max.   :578113          Max.   :630838             
+ positive_tests_people_antibody negative_tests_people_antibody
+ Min.   :    0.0                Min.   :     0                
+ 1st Qu.:    0.0                1st Qu.:     0                
+ Median :    0.0                Median :     0                
+ Mean   :  670.2                Mean   :  7608                
+ 3rd Qu.:    0.0                3rd Qu.:     0                
+ Max.   :69600.0                Max.   :560932                
+ total_tests_people_antigen positive_tests_people_antigen total_tests_antigen
+ Min.   :     0             Min.   :    0.0               Min.   :     0     
+ 1st Qu.:     0             1st Qu.:    0.0               1st Qu.:     0     
+ Median :     0             Median :    0.0               Median :     0     
+ Mean   :  2537             Mean   :  275.4               Mean   :  6036     
+ 3rd Qu.:     0             3rd Qu.:    0.0               3rd Qu.:     0     
+ Max.   :280427             Max.   :57583.0               Max.   :757015     
+ positive_tests_antigen positive_increase negative_increase     total         
+ Min.   :    0.0        Min.   :-7757     Min.   :-340903   Min.   :       0  
+ 1st Qu.:    0.0        1st Qu.:   75     1st Qu.:    985   1st Qu.:   80234  
+ Median :    0.0        Median :  394     Median :   4128   Median :  365279  
+ Mean   :  449.1        Mean   : 1012     Mean   :  11295   Mean   : 1137204  
+ 3rd Qu.:    0.0        3rd Qu.: 1067     3rd Qu.:  11538   3rd Qu.: 1196418  
+ Max.   :62928.0        Max.   :30075     Max.   : 956990   Max.   :25195046  
+ total_test_results_increase    pos_neg         death_increase   
+ Min.   :-336892             Min.   :       0   Min.   :-213.00  
+ 1st Qu.:   1484             1st Qu.:   79932   1st Qu.:   1.00  
+ Median :   5517             Median :  365279   Median :   6.00  
+ Mean   :  14232             Mean   : 1137032   Mean   :  19.02  
+ 3rd Qu.:  15532             3rd Qu.: 1196269   3rd Qu.:  19.00  
+ Max.   : 958213             Max.   :25195046   Max.   : 951.00  
+ hospitalized_increase
+ Min.   :-4124.00     
+ 1st Qu.:    0.00     
+ Median :    2.00     
+ Mean   :   40.95     
+ 3rd Qu.:   35.00     
+ Max.   :16373.00     </code></pre>
+</div>
+</div>
+</section>
+<section id="visualizations" class="level2">
+<h2 class="anchored" data-anchor-id="visualizations">Visualizations</h2>
+<p>Looking at the plots, there are a lot of outliers. These outliers are values for that variable that are higher than the majority. The data points are recorded COVID data for multiple states and different dates.</p>
+<p>Majority of the data is right-skewed.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">histogram</span>(covid_cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="COVID-19_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">linechart</span>(covid_cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="COVID-19_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barchart</span>(covid_cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="COVID-19_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scatter</span>(covid_cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="COVID-19_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">correlation_plot</span>(covid_cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="COVID-19_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="linear-regression-model" class="level2">
+<h2 class="anchored" data-anchor-id="linear-regression-model">Linear Regression Model</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(linear_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = death ~ hospitalized_currently + in_icu_currently + 
+    on_ventilator_currently + positive_increase + negative_increase + 
+    positive_tests_antigen + positive_tests_antibody + negative_tests_antibody, 
+    data = covid_cleaned)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-108509    -904    -661     -13   45284 
+
+Coefficients:
+                          Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)              6.611e+02  2.983e+01  22.161  &lt; 2e-16 ***
+hospitalized_currently   7.158e-02  4.261e-02   1.680 0.092997 .  
+in_icu_currently         1.042e+00  1.344e-01   7.750 9.84e-15 ***
+on_ventilator_currently  6.055e+00  1.900e-01  31.871  &lt; 2e-16 ***
+positive_increase       -2.049e-01  2.386e-02  -8.585  &lt; 2e-16 ***
+negative_increase        1.134e-01  1.296e-03  87.496  &lt; 2e-16 ***
+positive_tests_antigen  -3.357e-02  9.591e-03  -3.500 0.000467 ***
+positive_tests_antibody  1.973e-01  6.572e-03  30.027  &lt; 2e-16 ***
+negative_tests_antibody  1.951e-03  8.138e-04   2.398 0.016506 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2977 on 14294 degrees of freedom
+Multiple R-squared:  0.5709,    Adjusted R-squared:  0.5707 
+F-statistic:  2377 on 8 and 14294 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(linear_rmse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2975.913</code></pre>
+</div>
+</div>
+</section>
+<section id="lasso-regression" class="level2">
+<h2 class="anchored" data-anchor-id="lasso-regression">Lasso Regression</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(cv_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:  cv.glmnet(x = x, y = y, alpha = 1) 
+
+Measure: Mean-Squared Error 
+
+    Lambda Index Measure    SE Nonzero
+min  1.126    88 1776266 45994      33
+1se  4.990    72 1820096 46018      32</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">scipen =</span> <span class="dv">999</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(cv_model, <span class="at">s=</span><span class="st">"lambda.1se"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>36 x 1 sparse Matrix of class "dgCMatrix"
+                                       lambda.1se
+(Intercept)                    170.74460317852936
+positive                         0.00930452115330
+probable_cases                  -0.00030456541015
+negative                         0.00000004201600
+pending                         -0.03528395810329
+total_test_results              -0.00006107409243
+hospitalized_currently           0.16641082684844
+hospitalized_cumulative          0.21191748490750
+in_icu_currently                -0.45012594975610
+in_icu_cumulative               -0.87201097307291
+on_ventilator_currently          3.58000429147955
+on_ventilator_cumulative        -2.27954722343156
+recovered                        0.00484504388268
+hospitalized                     0.00094848728989
+total_tests_viral                0.00065225209875
+positive_tests_viral            -0.00526742968625
+negative_tests_viral             0.00015794288535
+positive_cases_viral             0.00029338960939
+total_test_encounters_viral      .               
+total_tests_people_viral         0.00043812127595
+total_tests_antibody             0.00033181307140
+positive_tests_antibody          0.08509553567500
+negative_tests_antibody         -0.00925111485988
+total_tests_people_antibody      0.01348026402094
+positive_tests_people_antibody  -0.08166355224721
+negative_tests_people_antibody  -0.01639546267898
+total_tests_people_antigen       0.00092352583429
+positive_tests_people_antigen    .               
+total_tests_antigen             -0.00489806183121
+positive_tests_antigen          -0.02887074432765
+positive_increase               -0.38944651242200
+negative_increase                0.01529049387886
+total                            0.00000731424293
+total_test_results_increase      .               
+pos_neg                          0.00000006755826
+hospitalized_increase           -0.10830620162921</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>lasso_rmse</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1334.293</code></pre>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>I used linear regression to examine how much selected predictors related to COVID-19 deaths. There were 8 predictors used, which explained about 57% variation in deaths. Seven of those predictors were significant. The RMSE of 2,976 deaths shows a large prediction error.</p>
+<p>After linear regression I used lasso regression with a lot more predictors for variable selection and I used cross validation to choose lambda . With the RMSE of 1,334 deaths, it fit the data more better, likely because of the additional variables that were absent in the linear regression model.</p>
+<p>Evaluating the lasso model, <strong>positive cases</strong>, <strong>hospitalized_currently</strong>, <strong>hospitalized_cumulative</strong> and <strong>on_ventilator_currently</strong> are all positively associated with death, while total_test_encounters_viral, positive_tests_people_antigen and total_test_results_increase were dropped.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
